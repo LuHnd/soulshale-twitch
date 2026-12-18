@@ -1,0 +1,27 @@
+# soulshale-twitch. Changes apply on restart.
+
+# Channel shown to players who haven't picked one with /tw <channel>.
+default-channel = "your_channel"
+# Whether players who never used /tw see Twitch chat.
+on-by-default = false
+# Channels players may pick, separated by spaces. Empty: any channel.
+channels = ""
+# Most channels the server reads at once.
+max-channels = 5
+# Chatters whose messages are hidden, separated by spaces.
+hide = "nightbot streamelements streamlabs moobot fossabot wizebot"
+# Hide messages that start with ! (bot commands).
+hide-commands = true
+# en or ru
+language = "en"
+
+# Client ID and Client Secret of an app from dev.twitch.tv/console. Announcements,
+# /tw link and badges need them. Empty: off.
+client-id = ""
+client-secret = ""
+# Channels whose streams are announced, separated by spaces. Empty: default-channel.
+announce = ""
+# Invite players who join during a stream to its chat.
+announce-on-join = true
+# Chat messages that start with this go to the player's Twitch chat (after /tw link).
+prefix = "!"
