@@ -573,7 +573,7 @@ dependencies = [
 
 [[package]]
 name = "soulshale-twitch"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "serde_json",
  "soulshale-plugin",

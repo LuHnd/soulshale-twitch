@@ -2,9 +2,14 @@
 
 Twitch chat in Minecraft chat for [Soulshale](https://github.com/hthoene/soulshale) servers. No client mod or Twitch account needed.
 
-Download `soulshale-twitch-<version>.soul` from [Releases](https://github.com/LuHnd/soulshale-twitch/releases), put it in `plugins/`, set the default channel in `plugins/soulshale-twitch/config.toml` and restart the server. Requires Soulshale 0.1.0-beta.33 or newer and outgoing access to `irc.chat.twitch.tv:6667` (and to `api.twitch.tv` and `id.twitch.tv` with app keys).
+Download `soulshale-twitch-<version>.soul` from [Releases](https://github.com/LuHnd/soulshale-twitch/releases), put it in `plugins/`, set the default channel in `plugins/soulshale-twitch/config.toml` and restart the server. Requires Soulshale 0.1.0-beta.33 or newer (see [Requirements](#requirements)) and outgoing access to `irc.chat.twitch.tv:6667` (and to `api.twitch.tv` and `id.twitch.tv` with app keys).
 
 Messages look like `[TW] name: text`, with the chatter's Twitch name color.
+
+## Requirements
+
+- **Soulshale 0.1.0-beta.33 or newer** for Twitch chat, stream announcements, linking and writing (built against `soulshale-plugin` v0.1.0-beta.33+mc26.4).
+- **[soulshale-ui](https://github.com/LuHnd/soulshale-ui) 0.6.0 or newer** for the `panel` mode and badge images. It needs Soulshale 0.1.0-beta.34 or newer. Without it Twitch works as chat only, with role symbols instead of badge images.
 
 ## For players
 
@@ -22,7 +27,7 @@ Messages look like `[TW] name: text`, with the chatter's Twitch name color.
 
 Each player picks their own channel and mode, kept across restarts. In Twitch-only mode, other players' chat is hidden; a player always sees their own messages.
 
-`panel` needs [soulshale-ui](https://github.com/LuHnd/soulshale-ui): the last Twitch messages that fit the HUD rows show in the top-left corner of the screen instead of in chat. Players who declined the resource pack get them in chat.
+`panel` needs [soulshale-ui](https://github.com/LuHnd/soulshale-ui) 0.6.0 or newer: the last Twitch messages that fit the HUD rows show in the top-left corner of the screen instead of in chat. Players who declined the resource pack get them in chat.
 
 ## Stream announcements
 
@@ -38,7 +43,7 @@ The tokens are kept in `plugins/soulshale-twitch/links.txt` (on Linux readable b
 
 ## Badges
 
-Chatters' roles show as symbols: ● streamer, ⚔ moderator, ◆ VIP, ★ subscriber, `•` other badges, each with its name on hover. With the app keys and [soulshale-ui](https://github.com/LuHnd/soulshale-ui) installed, the plugin downloads Twitch's global badges and those of `default-channel` (kept in `badges/`) and adds them to the server's resource pack. Players who take the pack see the real badge images.
+Chatters' roles show as symbols: ● streamer, ⚔ moderator, ◆ VIP, ★ subscriber, `•` other badges, each with its name on hover. With the app keys and [soulshale-ui](https://github.com/LuHnd/soulshale-ui) 0.6.0 or newer installed, the plugin downloads Twitch's global badges and those of `default-channel` (kept in `badges/`) and adds them to the server's resource pack. Players who take the pack see the real badge images.
 
 ## Configuration
 

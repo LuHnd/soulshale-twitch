@@ -36,5 +36,13 @@ jobs:
         run: |
           cd dist
           sha256sum *.soul > SHA256SUMS
+          notes=$(cat <<'EOF'
+          Requires Soulshale 0.1.0-beta.33 or newer for Twitch chat (built against soulshale-plugin v0.1.0-beta.33+mc26.4).
+
+          The panel mode and badge images need soulshale-ui 0.6.0 or newer, which needs Soulshale 0.1.0-beta.34 or newer. Without it Twitch works as chat only, with role symbols instead of badge images.
+
+          Put the `.soul` file in `plugins/` and restart the server.
+          EOF
+          )
           gh release create "$GITHUB_REF_NAME" --title "soulshale-twitch $GITHUB_REF_NAME" \
-            --notes "Put the \`.soul\` file in \`plugins/\` and restart the server." *.soul SHA256SUMS
+            --notes "$notes" *.soul SHA256SUMS

@@ -8,6 +8,9 @@ use soulshale_plugin::prelude::*;
 const OWNER: &str = "soulshale-twitch";
 /// The key of the chat panel widget in the HUD.
 const PANEL_KEY: &str = "twitch";
+/// The first version of `soulshale-ui-hud` whose widget specs understand `trim` (the panel
+/// keeps its last rows).
+const HUD_TRIM_VERSION: u32 = 2;
 
 pub const OK: u32 = 0;
 pub const UNCHANGED: u32 = 1;
@@ -133,11 +136,11 @@ struct HudTable {
     hud_enabled: unsafe extern "C" fn(player_hi: u64, player_lo: u64) -> u32,
 }
 
-fn service<T>(name: &str) -> Option<&'static T> {
+fn service<T>(name: &str) -> Option<(&'static T, u32)> {
     // SAFETY: version 1 of each service is the `repr(C)` table defined above; later versions
     // only add fields at the end.
     match unsafe { soulshale_plugin::find_service::<T>(name) } {
-        Ok(Some((table, version))) if version >= 1 => Some(table),
+        Ok(Some((table, version))) if version >= 1 => Some((table, version)),
         _ => None,
     }
 }
@@ -145,20 +148,21 @@ fn service<T>(name: &str) -> Option<&'static T> {
 #[derive(Clone, Copy, Debug)]
 pub struct Hud {
     pack: Option<&'static PackTable>,
-    hud: Option<&'static HudTable>,
+    hud: Option<(&'static HudTable, u32)>,
 }
 
 impl Hud {
     /// The services, once `soulshale-ui` is enabled (`soft-depends` in plugin.toml).
     pub fn find() -> Option<Hud> {
-        let pack = service::<PackTable>("soulshale-ui-pack");
+        let pack = service::<PackTable>("soulshale-ui-pack").map(|(table, _)| table);
         let hud = service::<HudTable>("soulshale-ui-hud");
         (pack.is_some() || hud.is_some()).then_some(Hud { pack, hud })
     }
 
-    /// Whether the HUD can show the chat panel.
+    /// Whether the HUD can show the chat panel (`soulshale-ui-hud` version 2 or newer).
     pub fn has_panel(self) -> bool {
-        self.hud.is_some()
+        self.hud
+            .is_some_and(|(_, version)| version >= HUD_TRIM_VERSION)
     }
 
     /// Adds or replaces files in the server's resource pack (`assets/soulshale-twitch/...`).
@@ -204,9 +208,12 @@ impl Hud {
     /// the HUD to keep its last rows, so the newest messages stay visible whatever `rows`,
     /// `width` and `max_rows` the server is set to.
     pub fn set_panel(self, player: Uuid, lines: &[String]) {
-        let Some(hud) = self.hud else {
+        let Some((hud, version)) = self.hud else {
             return;
         };
+        if version < HUD_TRIM_VERSION {
+            return;
+        }
         if lines.is_empty() {
             self.clear_panel(player);
             return;
@@ -232,7 +239,7 @@ impl Hud {
 
     /// Removes the player's chat panel widget.
     pub fn clear_panel(self, player: Uuid) {
-        let Some(hud) = self.hud else {
+        let Some((hud, _)) = self.hud else {
             return;
         };
         // SAFETY: the pointers stay valid for the call; the table is version 1.
@@ -252,7 +259,7 @@ impl Hud {
     pub fn has_pack(self, player: Uuid) -> bool {
         // SAFETY: a plain call; state 2 is `LOADED`.
         self.hud
-            .is_some_and(|hud| unsafe { (hud.pack_state)(player.hi, player.lo) == LOADED })
+            .is_some_and(|(hud, _)| unsafe { (hud.pack_state)(player.hi, player.lo) == LOADED })
     }
 }
 
