@@ -12,7 +12,7 @@ use crate::{Shared, lock, same, write_file};
 pub enum Mode {
     /// Game chat and Twitch chat.
     Both,
-    /// Game chat, and Twitch chat in the HUD of `soulshale-hud`.
+    /// Game chat, and Twitch chat in the HUD of `soulshale-ui`.
     Panel,
     /// Twitch chat only: other players' chat is hidden.
     Twitch,

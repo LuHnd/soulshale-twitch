@@ -79,10 +79,10 @@ impl Shared {
             ),
             part(&format!("\n{} ", m.show), "gray"),
         ];
-        // The panel needs `soulshale-hud`.
+        // The panel needs `soulshale-ui`.
         let modes = Mode::ALL
             .into_iter()
-            .filter(|&mode| mode != Mode::Panel || self.hud().is_some());
+            .filter(|&mode| mode != Mode::Panel || self.has_panel());
         for mode in modes {
             let command = format!("/tw mode {}", mode.word());
             parts.push(choice(self.mode_label(mode), mode == pref.mode, &command));

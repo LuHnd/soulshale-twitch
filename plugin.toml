@@ -1,11 +1,11 @@
 id = "soulshale-twitch"
 name = "Twitch chat"
-version = "0.9.0"
+version = "0.10.0"
 api = "1.0"
 library = "soulshale_twitch"
 threading = "concurrent"
 sleep-safe = true
 uses = ["files", "network"]
 # For badge images and the chat panel, when the server has it.
-soft-depends = ["soulshale-hud"]
+soft-depends = ["soulshale-ui"]
 description = "Twitch chat in Minecraft chat: read it, write to it, get told when a stream starts. /tw opens the menu."

@@ -22,7 +22,7 @@ Messages look like `[TW] name: text`, with the chatter's Twitch name color.
 
 Each player picks their own channel and mode, kept across restarts. In Twitch-only mode, other players' chat is hidden; a player always sees their own messages.
 
-`panel` needs [soulshale-hud](https://github.com/LuHnd/soulshale-hud): the last Twitch messages show in the top-left corner of the screen instead of in chat. Players who declined the resource pack get them in chat.
+`panel` needs [soulshale-ui](https://github.com/LuHnd/soulshale-ui): the last Twitch messages that fit the HUD rows show in the top-left corner of the screen instead of in chat. Players who declined the resource pack get them in chat.
 
 ## Stream announcements
 
@@ -38,7 +38,7 @@ The tokens are kept in `plugins/soulshale-twitch/links.txt` (on Linux readable b
 
 ## Badges
 
-Chatters' roles show as symbols: ● streamer, ⚔ moderator, ◆ VIP, ★ subscriber, `•` other badges, each with its name on hover. With the app keys and [soulshale-hud](https://github.com/LuHnd/soulshale-hud) installed, the plugin downloads Twitch's global badges and those of `default-channel` (kept in `badges/`) and adds them to the server's resource pack. Players who take the pack see the real badge images.
+Chatters' roles show as symbols: ● streamer, ⚔ moderator, ◆ VIP, ★ subscriber, `•` other badges, each with its name on hover. With the app keys and [soulshale-ui](https://github.com/LuHnd/soulshale-ui) installed, the plugin downloads Twitch's global badges and those of `default-channel` (kept in `badges/`) and adds them to the server's resource pack. Players who take the pack see the real badge images.
 
 ## Configuration
 

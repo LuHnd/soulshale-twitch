@@ -1,17 +1,18 @@
 //! Twitch chat badges: their titles, and a font with a glyph for each that goes into the
-//! resource pack of `soulshale-hud`. Players who load the pack see the badge images; the others
+//! resource pack of `soulshale-ui`. Players who load the pack see the badge images; the others
 //! see symbols for the roles and `•` for the rest.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::api::{Api, Badge};
+use crate::hud::{DISABLED, NO_PACK, OK, UNCHANGED, status_name};
 use crate::irc::json;
 use crate::messages::Messages;
 use crate::{Shared, lock, write_file};
 
-/// The font the glyphs live in: `{"text":"\u{E000}","font":"twitch:badges"}`.
-const FONT: &str = "twitch:badges";
+/// The font the glyphs live in: `{"text":"\u{E000}","font":"soulshale-twitch:badges"}`.
+const FONT: &str = "soulshale-twitch:badges";
 
 /// Badges that matter in chat, shown as symbols to players without the pack: set, symbol,
 /// color. Their titles are `Messages::roles`, in this order.
@@ -134,13 +135,16 @@ impl Badges {
             };
             self.glyphs.insert(key.clone(), c);
             providers.push(format!(
-                r#"{{"type":"bitmap","file":"twitch:badge/{i}.png","ascent":7,"height":8,"chars":[{}]}}"#,
+                r#"{{"type":"bitmap","file":"soulshale-twitch:badge/{i}.png","ascent":7,"height":8,"chars":[{}]}}"#,
                 json(&c.to_string())
             ));
-            files.push((format!("assets/twitch/textures/badge/{i}.png"), png.clone()));
+            files.push((
+                format!("assets/soulshale-twitch/textures/badge/{i}.png"),
+                png.clone(),
+            ));
         }
         files.push((
-            "assets/twitch/font/badges.json".to_owned(),
+            "assets/soulshale-twitch/font/badges.json".to_owned(),
             format!(r#"{{"providers":[{}]}}"#, providers.join(",")).into_bytes(),
         ));
         files
@@ -152,7 +156,7 @@ fn is_png(data: &[u8]) -> bool {
 }
 
 impl Shared {
-    /// Fetches badge titles and, with `soulshale-hud`, puts the badge font in its pack.
+    /// Fetches badge titles and, with `soulshale-ui`, puts the badge font in its pack.
     pub(crate) fn run_badges(&self) {
         let s = &self.settings;
         let mut api = Api::new(&s.client_id, &s.client_secret);
@@ -182,8 +186,20 @@ impl Shared {
             return;
         }
         let mut badges = Badges::new(&global, &channel);
-        for (path, data) in badges.build(&images) {
-            hud.add_file(&path, &data);
+        let files = badges.build(&images);
+        match hud.put_files(&files) {
+            OK | UNCHANGED => {}
+            code @ (NO_PACK | DISABLED) => {
+                soulshale_plugin::debug!("badges: {}", status_name(code));
+                return;
+            }
+            code => {
+                soulshale_plugin::warn!(
+                    "badges were not added to the resource pack: {}",
+                    status_name(code)
+                );
+                return;
+            }
         }
         soulshale_plugin::info!("{} badges in the resource pack", badges.len());
         *lock(&self.badges) = Arc::new(badges);
@@ -300,10 +316,12 @@ mod tests {
         assert_eq!(
             paths,
             [
-                "assets/twitch/textures/badge/0.png",
-                "assets/twitch/textures/badge/1.png",
-                "assets/twitch/font/badges.json"
+                "assets/soulshale-twitch/textures/badge/0.png",
+                "assets/soulshale-twitch/textures/badge/1.png",
+                "assets/soulshale-twitch/font/badges.json"
             ]
         );
+        let font = std::str::from_utf8(&files[2].1).unwrap();
+        assert!(font.contains("\"file\":\"soulshale-twitch:badge/0.png\""));
     }
 }

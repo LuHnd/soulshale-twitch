@@ -1,7 +1,7 @@
 //! Twitch chat in Minecraft chat. Each player picks a channel and what to show with `/tw`;
 //! one anonymous IRC connection reads every channel someone watches. With a Twitch app's
 //! client ID and secret the plugin also announces streams, lets players link their account
-//! and write to Twitch chat with `!text`, and shows badge images. With `soulshale-hud` Twitch
+//! and write to Twitch chat with `!text`, and shows badge images. With `soulshale-ui` Twitch
 //! chat can show in the corner of the screen instead of chat.
 //!
 //! - `chat`: reading Twitch chat, and the game chat side.
@@ -9,7 +9,7 @@
 //! - `account`: linked accounts, sending as them, and `links.txt`.
 //! - `live`: stream announcements.
 //! - `badges`: badge titles and the badge font.
-//! - `hud`: the `soulshale-hud` service.
+//! - `hud`: the `soulshale-ui` services (resource pack and HUD).
 //! - `ui`: the menu, help and other clickable texts; `messages`: their words in each language.
 //! - `api`: the Twitch API; `irc`: Twitch's IRC lines and how they look in chat.
 
@@ -180,13 +180,18 @@ struct Shared {
     badges: Mutex<Arc<badges::Badges>>,
     /// The last messages of each channel read, for the HUD.
     recent: Mutex<HashMap<String, VecDeque<irc::Message>>>,
-    /// `soulshale-hud`, when the server has it.
+    /// `soulshale-ui`, when the server has it.
     hud: OnceLock<Hud>,
 }
 
 impl Shared {
     fn hud(&self) -> Option<Hud> {
         self.hud.get().copied()
+    }
+
+    /// Whether the HUD can show the chat panel.
+    fn has_panel(&self) -> bool {
+        self.hud().is_some_and(|hud| hud.has_panel())
     }
 
     fn stopped(&self) -> bool {
@@ -277,7 +282,7 @@ fn commands(load: &mut Load<Twitch, Concurrent>) -> Result<()> {
                             let shared = &this.shared;
                             let mode = Mode::from_word(word)
                                 .ok_or_else(|| Error::msg("/tw mode both|panel|twitch|game|off"))?;
-                            if mode == Mode::Panel && shared.hud().is_none() {
+                            if mode == Mode::Panel && !shared.has_panel() {
                                 return Err(Error::msg(shared.settings.messages.no_panel));
                             }
                             shared.update(&caller(inv)?, |p| p.mode = mode)?;
@@ -393,10 +398,13 @@ impl ConcurrentPlugin for Twitch {
             }
         }
         lock(&shared.jobs).take();
-        if let (Some(hud), Ok(players)) = (shared.hud(), Player::online()) {
-            for player in players {
-                hud.set_lines(player.uuid(), "[]");
+        if let Some(hud) = shared.hud() {
+            if let Ok(players) = Player::online() {
+                for player in players {
+                    hud.clear_panel(player.uuid());
+                }
             }
+            hud.clear_pack();
         }
         // The library is unloaded after this: the threads must be gone.
         for thread in std::mem::take(&mut *lock(&self.threads)) {

@@ -164,7 +164,7 @@ impl Shared {
                 let sound = "minecraft:block.note_block.pling";
                 let _ = player.sound(sound, source, at.pos, 0.6, 1.6);
             }
-            if pref.mode == Mode::Panel && hud.is_some() {
+            if pref.mode == Mode::Panel && hud.is_some_and(|hud| hud.has_panel()) {
                 self.show_panel(uuid, &key);
                 // Without the pack the HUD shows nothing, so they get chat.
                 if glyphs {
@@ -200,10 +200,13 @@ impl Shared {
         let Some(hud) = self.hud() else {
             return;
         };
+        if !hud.has_panel() {
+            return;
+        }
         let s = &self.settings;
         let pref = self.pref(key);
         if pref.mode != Mode::Panel {
-            return hud.set_lines(player, "[]");
+            return hud.clear_panel(player);
         }
         let channel = self.channel(&pref);
         let recent: Vec<irc::Message> = lock(&self.recent)
@@ -224,7 +227,7 @@ impl Shared {
                 irc::chat_line(m, &head, &event, &s.prefix, s.messages.reply, mention)
             })
             .collect();
-        hud.set_lines(player, &format!("[{}]", lines.join(",")));
+        hud.set_panel(player, &lines);
     }
 
     /// `!text` from a linked player: queued for Twitch chat instead of the game.
